@@ -1,6 +1,25 @@
 # Nayara Leal Arquitetura
 
-Site de apresentação da arquiteta Nayara Leal. A página reúne os serviços de arquitetura, apresenta as etapas de desenvolvimento de um projeto e mostra uma prévia do portfólio. O contato para solicitar um orçamento é feito pelo Instagram [@arquitetanayaraleal](https://www.instagram.com/arquitetanayaraleal/).
+**Next.js · TypeScript · MySQL 8 · Desenvolvimento local**
+
+A arquiteta pode preparar uma galeria, escolher a capa e conferir o resultado em uma prévia privada antes de liberar as imagens para os visitantes. Ao voltar um projeto para rascunho, o site também restringe o acesso às fotos.
+
+<details>
+<summary>Ver a fachada usada na abertura do site</summary>
+
+![Fachada em destaque na página inicial](site/public/images/fachada.jpg)
+
+</details>
+
+## Por onde começar
+
+| Quero conhecer | Onde olhar | O que preciso |
+| --- | --- | --- |
+| A apresentação do escritório | [Página inicial](site/app/page.tsx) | Node.js 24 e npm |
+| A gestão das galerias | [Painel privado](site/app/admin/) | MySQL configurado e conta local |
+| O resultado da publicação | [Portfólio](site/app/portfolio/) | Banco migrado e um projeto publicado |
+
+A página inicial apresenta serviços, método de trabalho e uma seleção provisória de projetos. O contato para orçamento é feito pelo Instagram [@arquitetanayaraleal](https://www.instagram.com/arquitetanayaraleal/).
 
 O aplicativo Next.js fica em `site/`, que é a raiz da aplicação. A partir dessa pasta, instale as dependências, inicie o servidor e execute o build e os comandos do banco.
 
