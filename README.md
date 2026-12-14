@@ -11,6 +11,19 @@ A arquiteta pode preparar uma galeria, escolher a capa e conferir o resultado em
 
 </details>
 
+## Como uma galeria chega ao visitante
+
+```mermaid
+flowchart TD
+ A[Painel autenticado] --> B[Rascunho]
+ B --> C[Prévia privada]
+ C --> D[Publicar]
+ D --> E[Portfólio público]
+ E -->|Voltar a rascunho| B
+```
+
+O [fluxo de integração contínua](.github/workflows/verificar.yml) executa lint, verificação de tipos e testes sem banco. O teste completo com Playwright exige banco descartável e conta de teste, conforme descrito abaixo.
+
 ## Por onde começar
 
 | Quero conhecer | Onde olhar | O que preciso |
