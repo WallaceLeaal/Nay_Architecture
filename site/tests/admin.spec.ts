@@ -20,6 +20,20 @@ test("administra um projeto e protege o conteúdo privado", async ({ page, playw
     await page.getByLabel("Senha").fill(password);
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page.getByRole("heading", { name: "Projetos", exact: true })).toBeVisible();
+    if (process.env.GITHUB_ACTIONS === "true") {
+      expect((await visitor.get("/admin/configuracoes", {maxRedirects:0})).headers().location).toBe("/admin/login");
+      await page.getByRole("link", {name:"Configurações do site e privacidade"}).click();
+      const setting = page.getByLabel("Permitir indexação em buscadores");
+      const initial = await setting.isChecked();
+      for (const value of [!initial, initial]) {
+        await setting.setChecked(value);
+        await page.getByRole("button", {name:"Salvar neste computador"}).click();
+        await expect(page.getByRole("status")).toHaveText("Configurações salvas localmente.");
+        await page.reload();
+        await expect(setting).toBeChecked({checked:value});
+      }
+      await page.goto("/admin");
+    }
     const session = (await context.cookies()).find(({ name }) => name === "nayara_admin");
     expect(session).toMatchObject({ httpOnly: true, sameSite: "Strict", path: "/admin" });
 

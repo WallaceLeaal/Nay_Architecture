@@ -12,6 +12,7 @@ export default async function AdminPage() {
         <h1>Projetos</h1>
         <form action={logout}><button className="panel-link" type="submit">Sair</button></form>
       </div>
+      <p><Link href="/admin/configuracoes">Configurações do site e privacidade</Link></p>
       <Link className="button panel-button" href="/admin/projetos/novo">Novo projeto</Link>
       {projects.length ? (
         <ul className="panel-list">

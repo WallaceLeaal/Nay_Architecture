@@ -30,7 +30,7 @@ for (const name of ["fachada","fachada-mobile","nayara"]) {
 }
 for (const p of projectPreviews) {
   if (!preview && !config.approved.includes(p.slug)) continue;
-  projects.push({slug:p.slug,title:escape(p.provisionalTitle),category:escape(p.category),description:escape(p.image.alt),
+  projects.push({slug:p.slug,title:escape(config.titles[p.slug] ?? p.provisionalTitle),category:escape(p.category),description:escape(p.image.alt),
     photos:[await picture(p.slug,"public" + p.image.src,p.image.alt)]});
 }
 if (process.argv.includes("--mysql")) {
@@ -62,7 +62,7 @@ ${whatsapp ? `<a class="button button-light" href="${whatsapp}">Conversar pelo W
 const routes = [];
 async function page(path,title,description,body,image="/images/fachada.webp") {
   const url = origin + path;
-  const index = origin && !preview && path !== "/404";
+  const index = config.indexable && origin && !preview && path !== "/404";
   if (index) routes.push(url);
   const data = { "@context":"https://schema.org", "@type":"ProfessionalService",name:"Nayara Leal Arquitetura e Interiores",
     url:origin || undefined,sameAs:[instagram],image:origin ? origin + "/images/fachada.webp" : undefined,
@@ -77,7 +77,7 @@ ${index ? `<link rel="canonical" href="${url}"><meta property="og:url" content="
 <body><a class="skip" href="#conteudo">Ir para o conteúdo</a><header class="header">${brand}
 <button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav id="nav" aria-label="Navegação principal"><a href="/#sobre">Sobre</a><a href="/#servicos">Serviços</a><a href="/#metodo">Método</a><a href="/portfolio">Projetos</a><a class="nav-contact" href="#contato">Contato</a></nav></header>
-${body}${contact}</main><footer class="footer"><div class="frame footer-inner">${brand}<a href="${instagram}">@arquitetanayaraleal</a></div></footer></body></html>`);
+${body}${contact}</main><footer class="footer"><div class="frame footer-inner">${brand}<a href="/privacidade">Privacidade</a><a href="/termos">Termos de uso</a><a href="${instagram}">@arquitetanayaraleal</a></div></footer></body></html>`);
 }
 function img(f,i) {
   return `<img width="${f.width}" height="${f.height}" src="${f.src}" srcset="${f.small} 680w, ${f.src} ${f.width}w" sizes="(max-width:640px) 95vw, 55vw" alt="${f.alt}" loading="${i ? "lazy":"eager"}">`;
@@ -100,6 +100,14 @@ for (const [i,p] of projects.entries()) {
   ${projects.length>1 ? `<a href="/portfolio/${next.slug}">Próximo projeto · ${next.title} →</a>`:""}</article>
   <dialog aria-label="Fotografias"><button class="close">Fechar</button><img alt=""><div><button class="prev">Anterior</button><span aria-live="polite"></span><button class="next">Próxima</button></div></dialog></section>`,p.photos[0].src);
 }
+await page("/privacidade","Privacidade | Nayara Leal","Como tratamos os dados de navegação e de contato.",start+`<article class="portfolio-detail"><h1>Privacidade</h1>
+<h2>Visitas ao site</h2><p>O site de Nayara Leal apresenta serviços e projetos de arquitetura. Você pode navegar sem cadastro. A hospedagem da Cloudflare pode processar dados técnicos como endereço IP, navegador, horário e página solicitada para entregar o conteúdo e proteger o serviço. Consulte a <a href="https://www.cloudflare.com/privacypolicy/">política da Cloudflare</a>.</p>
+<h2>Contato e dados pessoais</h2><p>O site não instala ferramentas de publicidade ou de análise de audiência. Os links de contato abrem serviços externos, sujeitos às políticas do WhatsApp e do Instagram. Se você enviar uma mensagem, a Nayara usa os dados fornecidos para responder e tratar do seu projeto. Evite enviar documentos pessoais no primeiro contato.</p>
+<p>Para perguntar sobre seus dados, pedir acesso, correção ou exclusão, ou solicitar a revisão de uma imagem publicada, use os canais de contato abaixo.</p></article></section>`);
+await page("/termos","Termos de uso | Nayara Leal","Informações sobre o portfólio e as solicitações de orçamento.",start+`<article class="portfolio-detail"><h1>Termos de uso</h1>
+<p>O portfólio apresenta referências de arquitetura e interiores. As imagens podem incluir representações digitais e não substituem um projeto técnico para execução de obra.</p>
+<p>Para reutilizar fotos, imagens ou desenhos, consulte a autorização dos respectivos titulares. Para informar uma atribuição incorreta, entre em contato com a Nayara.</p>
+<p>Uma solicitação de orçamento inicia uma conversa. Escopo, prazos e valores são combinados em proposta específica.</p></article></section>`);
 await page("/404","Página não encontrada | Nayara Leal",desc,start+'<h1>Página não encontrada</h1><a href="/">Voltar ao início</a></section>');
 await save("robots.txt",routes.length ? "User-agent: *\nAllow: /\nSitemap: "+origin+"/sitemap.xml\n":"User-agent: *\nDisallow: /\n");
 if(routes.length) await save("sitemap.xml",'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+routes.map(url=>"<url><loc>"+url+"</loc></url>").join("")+"</urlset>");

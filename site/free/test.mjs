@@ -61,7 +61,13 @@ const files = await readdir("out/pages",{recursive:true});
 assert.ok(!files.some(name=>/admin|private|\.env|\.sql/.test(name)));
 const home = await readFile("out/pages/index.html","utf8");
 assert.ok(!home.includes("5511999990000"));
-if (process.env.SITE_URL) {
+const settings = JSON.parse(await readFile("free/config.json","utf8"));
+for (const path of ["privacidade","termos"]) {
+  assert.ok(home.includes('href="/'+path+'"'));
+  assert.ok(files.includes(path+".html"));
+}
+if (settings.whatsapp && !process.env.WHATSAPP) assert.ok(home.includes("https://wa.me/"+settings.whatsapp+"?"));
+if (process.env.SITE_URL && settings.indexable) {
   assert.ok(home.includes('rel="canonical"'));
   assert.ok((await readFile("out/pages/sitemap.xml","utf8")).includes(process.env.SITE_URL + "/portfolio"));
 }

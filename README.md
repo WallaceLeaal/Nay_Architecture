@@ -6,6 +6,8 @@ A versão estática fica em `site/free` e reutiliza o acervo e o CSS de `site/ap
 
 Conecte apenas este repositório e selecione a branch `feature/hospedagem-gratuita`. Escolha o tipo de projeto sem framework, raiz `site`, comando `npm run build:free`, diretório de saída `out/pages` e Node 24. Não use o adaptador de servidor do Next.js. Defina SITE_URL com a origem HTTPS pública sem barra final para manter links canônicos consistentes após novos deploys. Na ausência dela, o gerador usa CF_PAGES_URL. Se nenhuma existir, a indexação fica desativada.
 
+Use `/admin/configuracoes` no aplicativo local autenticado para escolher os títulos, visibilidade, indexação e WhatsApp. Salve e envie as mudanças de `site/free/config.json` pela branch de publicação. A visibilidade atua na geração estática, sem apagar arquivos do histórico público. Nunca armazene fotos privadas neste repositório.
+
 Em `site/free/config.json`, approved aceita os identificadores dos projetos autorizados de app/projects.ts. WhatsApp usa 55, DDD e celular sem separadores, pela variável WHATSAPP ou pelo campo whatsapp. Ausente, aparece só o Instagram. Nenhuma senha deve ser fornecida ao build da Cloudflare.
 
 ## Verificação no PowerShell
