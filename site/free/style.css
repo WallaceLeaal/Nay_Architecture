@@ -16,3 +16,54 @@ dialog div:not([hidden]) {display:flex;align-items:center;justify-content:space-
   .project img,.button {transition:transform .25s ease}
   .project:hover img,.button:hover {transform:translateY(-4px)}
 }
+[hidden]{display:none!important}
+.overline,.slides,.studio small{font:500 .75rem/1.4 var(--sans);letter-spacing:.17em;text-transform:uppercase}
+.overline{margin-bottom:1.5rem}
+.hero{overflow:hidden}
+.hero .button{background:transparent;color:white;border:1px solid #ffffff99}
+.hero .button:hover{background:var(--paper);color:var(--ink)}
+.slides{position:absolute;right:5%;bottom:10%;display:flex;align-items:center;background:#241c17aa;color:white;backdrop-filter:blur(10px);gap:.8rem}
+.slides button{font-size:1.4rem;width:48px;height:48px;background:none;color:inherit;border:0;cursor:pointer}
+.header .brand span,.footer .brand span{font-style:italic;font-size:2rem}
+.hero h1{font-weight:400}
+.solar{background:#eee4d6;padding-block:5rem}
+.duo,.location,.work,#access{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,6rem);align-items:center}
+.solar h2,.location h2,.partners h2{margin:.6rem 0 1.1rem}
+.solar svg{width:100%;font:12px var(--sans);fill:var(--ink)}
+.solar label{display:flex;justify-content:space-between;margin-top:2rem}
+.solar input{width:100%;accent-color:var(--wine);cursor:pointer;margin:1rem 0}
+.solar strong{font:2rem var(--serif)}
+.location,.partners{padding-block:5rem;border-top:1px solid var(--line)}
+.location a{justify-self:end;font-size:1.1rem}
+.partners div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:2rem}
+.partners article,dialog article{overflow-wrap:anywhere;padding:1rem 0}
+.partners h3,dialog h3{font-size:1.8rem;margin-bottom:.6rem}
+.remote{border:none;background:none;color:inherit;padding:0;text-align:left;font:1.4rem var(--serif);cursor:zoom-in;overflow-wrap:anywhere}
+.remote img,dialog img{margin-bottom:.7rem}
+.studio main {padding-block:3rem}
+.studio h1{font-size:clamp(2.6rem,6vw,5.2rem);letter-spacing:-.04em}
+.studio h2{font-size:clamp(1.8rem,4vw,3rem)}
+.studio form,.studio label,#items{display:grid;gap:.65rem}
+.studio form{margin:1.7rem 0}
+.studio button,.studio input,.studio textarea,.studio select{color:inherit;border:1px solid var(--line);font:inherit;background:white;padding:.75rem;min-width:0;max-width:100%}
+.studio button{color:white;background:var(--wine);cursor:pointer;border:0}
+.studio button:disabled{opacity:.6}
+#access img{height:68vh;object-fit:cover;object-position:50% 30%}
+.bar,#numbers{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1.5rem 0}
+#numbers div{background:var(--sand);padding:1rem;flex:1}
+#numbers strong{display:block;font:2.4rem var(--serif)}
+.work{align-items:start}
+.work>*{min-width:0}
+#items button{background:transparent;border-bottom:1px solid var(--line);text-align:left;color:var(--ink);overflow-wrap:anywhere;font:1.45rem var(--serif)}
+#items small{display:block;margin-top:.5rem}
+#pictures img{max-height:15rem;object-fit:contain}
+#notice:not(:empty){position:sticky;top:0;background:var(--wine);color:white;padding:.75rem;z-index:5}
+@media(max-width:850px){
+  .duo,.location,.work,#access{grid-template-columns:minmax(0,1fr)}
+  .location a{justify-self:start}
+  .slides{top:1rem;right:1rem;bottom:auto}
+  .solar,.location,.partners{padding-block:3rem}
+  #access img{display:none}
+}
+@media(min-width:641px) and (max-width:900px){.header{flex-wrap:wrap}}
+@media(max-width:390px){.categories{font-size:.69rem}.header .brand small{letter-spacing:.07em}}

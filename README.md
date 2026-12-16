@@ -1,3 +1,13 @@
+# Nayara Leal · Área do escritório
+
+Acesse /area para administrar novos projetos e parceiros na web. O primeiro cadastro exige um código de ativação e fica bloqueado após a criação da conta. Defina em produção o segredo ACTIVATION_CODE com pelo menos 24 caracteres aleatórios exclusivos. Guarde-o em local seguro mesmo após a ativação, pois ele participa da verificação da senha. Não coloque o valor no Git, logs, arquivos públicos ou prévias. Use uma senha distinta. Sem o segredo o painel fica bloqueado. Ainda não há recuperação por e-mail.
+
+Vincule o D1 nayara-portfolio à variável DB somente em produção no Pages. As tabelas são inicializadas na primeira chamada. Faça uma nova implantação depois de configurar os vínculos. Publique com integração Git e Functions na pasta site/functions. O diretório de arquivos estáticos isolado não contém a API. Não compartilhe o D1 de produção com prévias de branches. Faça cópias de segurança do D1 antes de alterações estruturais.
+
+A primeira imagem de cada novo projeto é a capa. Volte a rascunho para alterar as fotos. Novas publicações do painel entram na página inicial e no portfólio por meio da API. Os três projetos originais continuam gerenciados pelo arquivo de configuração abaixo. Apenas o material publicado deve ser disponibilizado em repositórios públicos.
+
+O painel soma eventos por dia em horário de Brasília. Cliques representam intenção de abrir um endereço. A contagem não prova o envio de mensagens e pode incluir automação ou não registrar navegadores com proteção contra rastreamento.
+
 # Nayara Leal · Publicação estática gratuita
 
 A versão estática fica em `site/free` e reutiliza o acervo e o CSS de `site/app`. O aplicativo Next.js continua disponível para administração local. Alterações nos textos de apresentação devem ser refletidas em `site/free/home.html`.

@@ -39,3 +39,128 @@ if (dialog && dialog.showModal) {
     if (e.key === "ArrowLeft") show(index-1);
   };
 }
+
+const slides=document.querySelector(".slides");
+if(slides){
+  const photo=document.querySelector(".hero-image img");
+  const source=document.querySelector(".hero-image source");
+  const mobile=source.srcset;
+  const choices=[[photo.src,photo.alt],...JSON.parse(slides.dataset.photos)];
+  let i=0;
+  function step(d){
+    i=(i+d+choices.length)%choices.length;
+    source.srcset=i?choices[i][0]:mobile;
+    photo.src=choices[i][0];
+    photo.alt=choices[i][1];
+    slides.querySelector("span").textContent="0"+(i+1)+" / 0"+choices.length;
+    if(d && !matchMedia("(prefers-reduced-motion: reduce)").matches) photo.animate([{opacity:.55},{opacity:1}],{duration:500});
+  }
+  slides.hidden=choices.length<2;
+  slides.firstElementChild.onclick=()=>step(-1);
+  slides.lastElementChild.onclick=()=>step(1);
+  step(0);
+}
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    observer.unobserve(e.target);
+    e.target.animate([{opacity:.15,transform:"translateY(20px)"},{opacity:1,transform:"none"}],{duration:620,easing:"ease-out"});
+  }));
+  document.querySelectorAll(".portrait,.service-list>div,.steps li,.project,.location,.solar svg").forEach(el=>observer.observe(el));
+}
+const angle=document.querySelector("#angle");
+if(angle){
+  const display=n=>document.querySelector("#depth").textContent=n.toFixed(2).replace(".",",")+" m";
+  angle.oninput=()=>{
+    const a=Number(angle.value)*Math.PI/180;
+    const end=235+107/Math.tan(a);
+    const x=235-130*Math.cos(a),y=145-130*Math.sin(a);
+    document.querySelector("#sun").setAttribute("cx",x);
+    document.querySelector("#sun").setAttribute("cy",y);
+    document.querySelector("#degrees").textContent=angle.value+"°";
+    document.querySelector("#shadow").setAttribute("d","M235 145V252H"+end+"Z");
+    document.querySelector("#ray").setAttribute("d","M"+x+" "+y+"L"+end+" 252");
+    document.querySelector(".solar svg").setAttribute("viewBox","0 -5 "+Math.max(490,end+10)+" 305");
+    display(2.7/Math.tan(a));
+  };
+  angle.onchange=async()=>{
+    const value=angle.value;
+    try {
+      const res=await fetch("/api/sombra?angulo="+value);
+      const result=await res.json();
+      if(res.ok && value===angle.value) display(result.metros);
+    } catch { /* Cálculo local permanece disponível. */ }
+  };
+  angle.oninput();
+}
+function count(kind){
+  fetch("/api/evento?tipo="+kind,{method:"POST",keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>{});
+}
+if(navigator.doNotTrack!=="1" && !navigator.globalPrivacyControl){
+  count("pagina");
+  try {
+    const now=Date.now();
+    if(now-Number(sessionStorage.getItem("ultima"))>1800000) count("visita");
+    sessionStorage.setItem("ultima",String(now));
+  } catch { /* Navegação sem armazenamento */ }
+  document.addEventListener("click",event=>{
+    const a=event.target.closest("a");
+    if(!a) return;
+    const kind={"wa.me":"whatsapp","www.instagram.com":"instagram","www.google.com":"mapa"}[a.hostname];
+    if(kind) count(kind);
+  });
+}
+function element(tag,value){
+  const el=document.createElement(tag);
+  el.textContent=value;
+  return el;
+}
+async function catalogue(){
+  const grid=document.querySelector(".project-grid"),partners=document.querySelector("#partners");
+  if(!grid && !partners) return;
+  const response=await fetch("/api/acervo",{credentials:"omit"});
+  if(!response.ok) return;
+  const {entries,photos}=await response.json();
+  for(const item of entries){
+    const box=document.createElement("article");
+    box.append(element("h3",item.title),element("p",item.detail));
+    if(item.link && item.link.startsWith("https://")){
+      const a=element("a","Conhecer ↗");
+      a.href=item.link;
+      box.append(a);
+    }
+    if(item.kind==="parceiro" && partners){
+      partners.hidden=false;
+      partners.querySelector("div").append(box);
+    } else if(item.kind==="projeto" && grid){
+      const gallery=photos.filter(f=>f.entry===item.id);
+      if(!gallery.length) continue;
+      const trigger=element("button",item.title);
+      const cover=new Image();
+      cover.alt=gallery[0].alt;
+      cover.src="/api/foto/"+gallery[0].id;
+      cover.loading="lazy";
+      trigger.prepend(cover);
+      trigger.className="project remote";
+      grid.prepend(trigger);
+      const modal=document.createElement("dialog");
+      const close=element("button","Fechar");
+      close.className="close";
+      close.onclick=()=>modal.close();
+      modal.setAttribute("aria-label",item.title);
+      modal.append(close,box);
+      document.body.append(modal);
+      trigger.onclick=()=>{
+        if(!modal.querySelector("img")) for(const f of gallery){
+          const img=new Image();
+          img.loading="lazy";
+          img.src="/api/foto/"+f.id;
+          img.alt=f.alt;
+          modal.append(img);
+        }
+        modal.showModal();
+      };
+    }
+  }
+}
+catalogue().catch(()=>{});

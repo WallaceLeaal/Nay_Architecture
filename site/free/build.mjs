@@ -65,7 +65,7 @@ async function page(path,title,description,body,image="/images/fachada.webp") {
   const index = config.indexable && origin && !preview && path !== "/404";
   if (index) routes.push(url);
   const data = { "@context":"https://schema.org", "@type":"ProfessionalService",name:"Nayara Leal Arquitetura e Interiores",
-    url:origin || undefined,sameAs:[instagram],image:origin ? origin + "/images/fachada.webp" : undefined,
+    areaServed:"Porto Ferreira, SP",url:origin || undefined,sameAs:[instagram],image:origin ? origin + "/images/fachada.webp" : undefined,
     telephone: phone ? "+" + phone : undefined };
   await save(path === "/" ? "index.html" : path.slice(1)+".html",`<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -77,7 +77,7 @@ ${index ? `<link rel="canonical" href="${url}"><meta property="og:url" content="
 <body><a class="skip" href="#conteudo">Ir para o conteúdo</a><header class="header">${brand}
 <button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav id="nav" aria-label="Navegação principal"><a href="/#sobre">Sobre</a><a href="/#servicos">Serviços</a><a href="/#metodo">Método</a><a href="/portfolio">Projetos</a><a class="nav-contact" href="#contato">Contato</a></nav></header>
-${body}${contact}</main><footer class="footer"><div class="frame footer-inner">${brand}<a href="/privacidade">Privacidade</a><a href="/termos">Termos de uso</a><a href="${instagram}">@arquitetanayaraleal</a></div></footer></body></html>`);
+${body}${contact}</main><footer class="footer"><div class="frame footer-inner">${brand}<a href="/privacidade">Privacidade</a><a href="/termos">Termos de uso</a><a href="/area">Área da Nayara</a><a href="${instagram}">@arquitetanayaraleal</a></div></footer></body></html>`);
 }
 function img(f,i) {
   return `<img width="${f.width}" height="${f.height}" src="${f.src}" srcset="${f.small} 680w, ${f.src} ${f.width}w" sizes="(max-width:640px) 95vw, 55vw" alt="${f.alt}" loading="${i ? "lazy":"eager"}">`;
@@ -86,9 +86,12 @@ function grid(items) {
   return items.length ? '<div class="project-grid">' + items.map((p,i)=>`<a class="project" href="/portfolio/${p.slug}"><figure>${img(p.photos[0],i)}<figcaption><span>${p.category}</span>${p.title}</figcaption></figure></a>`).join("") + "</div>" :
     "<p>O portfólio está em preparação. Conheça o trabalho da Nayara pelo Instagram.</p>";
 }
-const desc = "Arquitetura e interiores com Nayara Leal. Projetos residenciais e comerciais, consultoria, marcenaria e detalhamento.";
+const desc = "Arquitetura e interiores em Porto Ferreira, SP, com Nayara Leal. Projetos residenciais e comerciais, consultoria, marcenaria e detalhamento.";
 const home = await read("free/home.html");
-await page("/","Nayara Leal | Arquitetura e Interiores",desc, home + `<section class="portfolio frame" id="projetos"><div class="portfolio-heading"><h2>Projetos selecionados</h2></div>${grid(projects.slice(0,3))}<a class="portfolio-link" href="/portfolio">Ver portfólio</a></section>`);
+const place = await read("free/place.html");
+for (const file of ["area.html","area.js"]) await copyFile("free/"+file,output+"/"+file);
+await save("_routes.json",JSON.stringify({version:1,include:["/api/*"],exclude:[]}));
+await page("/","Nayara Leal | Arquitetura e Interiores",desc, home.replace('class="slides"','class="slides" data-photos="'+escape(JSON.stringify(projects.slice(0,3).map(p=>[p.photos[0].src,p.photos[0].alt])))+'"') + `<section class="portfolio frame" id="projetos"><div class="portfolio-heading"><h2>Projetos selecionados</h2></div>${grid(projects.slice(0,3))}<a class="portfolio-link" href="/portfolio">Ver portfólio ↗</a></section>`+place);
 const start = '<main id="conteudo"><section class="frame portfolio-page">';
 await page("/portfolio","Portfólio | Nayara Leal",desc,start+'<h1>Portfólio</h1>'+grid(projects)+'</section>');
 await mkdir(output + "/portfolio");
@@ -102,7 +105,7 @@ for (const [i,p] of projects.entries()) {
 }
 await page("/privacidade","Privacidade | Nayara Leal","Como tratamos os dados de navegação e de contato.",start+`<article class="portfolio-detail"><h1>Privacidade</h1>
 <h2>Visitas ao site</h2><p>O site de Nayara Leal apresenta serviços e projetos de arquitetura. Você pode navegar sem cadastro. A hospedagem da Cloudflare pode processar dados técnicos como endereço IP, navegador, horário e página solicitada para entregar o conteúdo e proteger o serviço. Consulte a <a href="https://www.cloudflare.com/privacypolicy/">política da Cloudflare</a>.</p>
-<h2>Contato e dados pessoais</h2><p>O site não instala ferramentas de publicidade ou de análise de audiência. Os links de contato abrem serviços externos, sujeitos às políticas do WhatsApp e do Instagram. Se você enviar uma mensagem, a Nayara usa os dados fornecidos para responder e tratar do seu projeto. Evite enviar documentos pessoais no primeiro contato.</p>
+<h2>Contato e dados pessoais</h2><p>Somamos páginas vistas, visitas estimadas e cliques no WhatsApp, Instagram e Google Maps por dia. A aba guarda apenas o horário da última página durante a sessão. Esses contadores não registram nome, telefone, IP ou identificador de visitante. O painel usa um cookie de sessão para a administração. Não recebemos o conteúdo das conversas pelos contadores. Os links de contato abrem serviços externos, sujeitos às políticas do WhatsApp e do Instagram. Se você enviar uma mensagem, a Nayara usa os dados fornecidos para responder e tratar do seu projeto. Evite enviar documentos pessoais no primeiro contato.</p>
 <p>Para perguntar sobre seus dados, pedir acesso, correção ou exclusão, ou solicitar a revisão de uma imagem publicada, use os canais de contato abaixo.</p></article></section>`);
 await page("/termos","Termos de uso | Nayara Leal","Informações sobre o portfólio e as solicitações de orçamento.",start+`<article class="portfolio-detail"><h1>Termos de uso</h1>
 <p>O portfólio apresenta referências de arquitetura e interiores. As imagens podem incluir representações digitais e não substituem um projeto técnico para execução de obra.</p>

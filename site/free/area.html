@@ -1,0 +1,16 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Área da Nayara · Escritório</title><link rel="stylesheet" href="/style.css"><script defer src="/area.js"></script></head>
+<body class="studio"><header class="header"><a href="/" class="brand"><span>Nayara Leal</span><small>Arquitetura e Interiores</small></a><a href="/">Ver site ↗</a></header>
+<main class="frame"><p id="notice" role="status"></p>
+<section id="access"><div><p class="label">Escritório • Acesso restrito</p><h1>Área da Nayara</h1>
+<form id="login"><label id="activation" hidden>Código de ativação do escritório<input name="code" type="password" autocomplete="off"></label><label>E-mail<input type="email" autocomplete="username" name="email" required></label><label>Senha<input type="password" autocomplete="current-password" name="password" required></label><button id="enter">Entrar no painel →</button></form></div><img src="/images/nayara.webp" alt="Nayara Leal"></section>
+<section id="office" hidden><div class="bar"><h1>Escritório</h1><button id="exit">Sair</button></div>
+<div class="bar"><h2>Audiência</h2><select aria-label="Período" id="days"><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option></select></div>
+<div id="numbers"></div><p>Visitas estimadas por aba a cada 30 minutos de inatividade. Cliques indicam abertura do link. Horário de Brasília.</p>
+<details><summary>Ver por dia</summary><div id="daily"></div></details>
+<div class="bar"><h2>Projetos e parceiros</h2><button id="add">+ Novo cadastro</button></div>
+<div class="work"><div id="items"></div><div>
+<form id="entry"><select name="kind" aria-label="Tipo de cadastro"><option value="projeto">Projeto</option><option value="parceiro">Parceiro</option></select>
+<label>Nome<input name="title" maxlength="110" required></label><label>Descrição ou especialidade<textarea name="detail" maxlength="800" rows="3"></textarea></label>
+<label>Link opcional<input type="url" name="link" placeholder="https://" maxlength="300"></label><button id="save">Salvar rascunho</button></form>
+<section id="media" hidden><div id="pictures"></div><form id="upload"><label>Foto do projeto<input name="file" type="file" accept="image/jpeg,image/png,image/webp" required></label><label>Descrição da imagem<input name="alt" maxlength="180" required></label><button>Enviar foto</button></form></section>
+<button hidden id="publish">Publicar</button></div></div></section></main></body></html>
