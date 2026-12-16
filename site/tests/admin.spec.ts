@@ -54,6 +54,8 @@ test("administra um projeto e protege o conteúdo privado", async ({ page, playw
     const publicImage = `/projeto-foto/${mediaId}`;
     expect((await visitor.get(source!)).status()).toBe(404);
     expect((await visitor.get(publicImage)).status()).toBe(404);
+    const thumbnail = publicImage + "?tamanho=mini";
+    expect((await visitor.get(thumbnail)).status()).toBe(404);
     const draft = await visitor.get(publicPath);
     expect(draft.status()).toBe(404);
     expect(await draft.text()).not.toContain(title);
@@ -83,6 +85,9 @@ test("administra um projeto e protege o conteúdo privado", async ({ page, playw
     const media = await visitor.get(publicImage);
     expect(media.status()).toBe(200);
     expect(media.headers()["cache-control"]).toContain("no-store");
+    const card = await visitor.get(thumbnail);
+    expect(card.status()).toBe(200);
+    expect(card.headers()["cache-control"]).toContain("no-store");
     const publicPage = await context.newPage();
     await publicPage.goto("/portfolio");
     await publicPage.getByRole("link", { name: new RegExp(title) }).click();
@@ -100,6 +105,8 @@ test("administra um projeto e protege o conteúdo privado", async ({ page, playw
     expect((await visitor.get(publicPath)).status()).toBe(404);
     expect((await visitor.get(publicImage)).status()).toBe(404);
     expect(await (await visitor.get("/portfolio")).text()).not.toContain(title);
+
+    expect((await visitor.get(thumbnail)).status()).toBe(404);
 
     // A sessão é revogada no servidor e o cookie antigo não abre o painel.
     const staleEditor = await context.newPage();

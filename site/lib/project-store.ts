@@ -22,7 +22,11 @@ interface StoredImage extends ProjectImage {
   caminho: string;
 }
 
-interface PublishedCard extends Project {
+interface PublishedCard extends RowDataPacket {
+  id: number;
+  titulo: string;
+  slug: string;
+  categoria: string;
   capa_id: number | null;
   capa_alt: string | null;
 }
@@ -40,13 +44,16 @@ export async function listAdminProjects() {
   return rows;
 }
 
-export async function listPublishedProjects() {
+export const pageSize = 12;
+
+export async function listPublishedProjects(page = 1) {
   if (!databaseConfigured()) return [];
-  const [rows] = await getDatabasePool().execute<PublishedCard[]>(
-    `SELECT p.id, p.titulo, p.slug, p.categoria, p.descricao, p.ordem, p.status,
+  const [rows] = await getDatabasePool().query<PublishedCard[]>(
+    `SELECT p.id, p.titulo, p.slug, p.categoria,
       i.id AS capa_id, i.texto_alternativo AS capa_alt
      FROM projetos p LEFT JOIN imagens_do_projeto i ON i.projeto_com_capa = p.id
-     WHERE p.status = 'publicado' ORDER BY p.ordem, p.id`,
+     WHERE p.status = 'publicado' ORDER BY p.ordem, p.id LIMIT ? OFFSET ?`,
+    [pageSize + 1, (page - 1) * pageSize],
   );
   return rows;
 }

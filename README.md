@@ -22,7 +22,7 @@ flowchart TD
  E -->|Voltar a rascunho| B
 ```
 
-O [fluxo de integração contínua](.github/workflows/verificar.yml) executa lint, verificação de tipos e testes sem banco. O teste completo com Playwright exige banco descartável e conta de teste, conforme descrito abaixo.
+O [fluxo de integração contínua](.github/workflows/verificar.yml) executa lint, tipos, testes unitários, migrações, build e testes em Chromium com MySQL descartável. A última etapa mede respostas HTML em loopback.
 
 ## Por onde começar
 
@@ -152,6 +152,14 @@ Os uploads locais são convertidos para WebP e guardados em `site/.private-uploa
 
 ### Acesso pela internet
 
-O armazenamento de arquivos desta etapa serve para desenvolvimento local. Para a Nayara usar o painel de outro dispositivo pela internet, será necessário hospedar o Next.js e o MySQL com conexões protegidas, configurar o domínio HTTPS em `ADMIN_ORIGIN`, guardar os segredos no ambiente da hospedagem e aplicar as migrações com backup. A conexão atual com MySQL usa loopback e precisará ser adaptada caso o banco fique em outro servidor.
+O armazenamento de arquivos desta etapa serve para desenvolvimento local. Para a Nayara usar o painel de outro dispositivo pela internet, será necessário hospedar o Next.js e o MySQL com conexões protegidas, configurar o domínio HTTPS em `ADMIN_ORIGIN`, guardar os segredos no ambiente da hospedagem e aplicar as migrações com backup. Por padrão o banco é local. Para banco externo, defina MYSQL_HOST com o nome DNS do servidor. O cliente exige TLS com validação de identidade e aceita uma CA em PEM em MYSQL_SSL_CA. O pool permite 8 conexões e fila de 32 por processo. Dimensione o total conforme o limite do provedor e o número de réplicas.
 
 Para as fotos, use armazenamento de objetos privado e persistente com backup. Mantenha a entrega mediada pela aplicação para que retirar um projeto da publicação bloqueie também os pedidos das imagens. Antes de liberar o acesso, teste o fluxo em HTTPS, a restauração de banco e arquivos e a proteção das rotas administrativas no ambiente hospedado.
+
+## Verificação antes do lançamento
+
+O portfólio lista 12 projetos por página. Cada nova foto gera uma miniatura de até 800 px no maior lado. Arquivos antigos usam a imagem original até receberem uma miniatura. As duas versões continuam privadas no disco e passam pela verificação de publicação. Não habilite cache compartilhado nessas rotas sem testar a revogação.
+
+Em dois terminais PowerShell na pasta `site`, com banco descartável migrado, rode `npm.cmd run build` e `npm.cmd run start -- --hostname 127.0.0.1` no primeiro. No segundo rode `node tests/carga-local.mjs`. A medição faz 10 pedidos por cliente em grupos de 5, 20 e 50 para cada página. O p95 é o tempo que abrange 95% das respostas. O teste não baixa fotos, CSS ou JavaScript e não representa capacidade em produção.
+
+Antes de liberar o painel, configure armazenamento persistente privado, teste restauração das fotos e do MySQL e confira as permissões das imagens da home. Em homologação com HTTPS, simule visitas com galerias reais, meça erros, latência e saturação do banco, teste a retirada de projetos e prepare monitoramento e reversão da versão. Não use credenciais de produção no CI.

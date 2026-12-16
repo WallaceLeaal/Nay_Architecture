@@ -29,21 +29,46 @@ export async function prepareImage(file: FormDataEntryValue | null) {
   }
 }
 
+function thumbnailPath(key: string) {
+  return join(directory, "thumb-" + key);
+}
+
 export async function storeImage(image: Buffer) {
   const key = `${randomUUID()}.webp`;
   await mkdir(directory, { recursive: true, mode: 0o700 });
   await writeFile(join(directory, key), image, { flag: "wx", mode: 0o600 });
-  return key;
+  try {
+    const thumbnail = await sharp(image)
+      .resize({ width: 800, height: 800, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 80 }).toBuffer();
+    await writeFile(thumbnailPath(key), thumbnail, { flag: "wx", mode: 0o600 });
+    return key;
+  } catch (error) {
+    await removeStoredImage(key);
+    throw error;
+  }
 }
 
 export async function removeStoredImage(key: string) {
-  if (fileKey.test(key)) await unlink(join(directory, key)).catch(() => {});
+  if (!fileKey.test(key)) return;
+  await Promise.all([join(directory, key), thumbnailPath(key)].map(async (path) => {
+    try {
+      await unlink(path);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") console.error("Falha ao excluir mídia");
+    }
+  }));
 }
 
-export async function serveStoredImage(key: string | undefined) {
+export async function serveStoredImage(key: string | undefined, thumbnail = false) {
   if (key && fileKey.test(key)) {
     try {
-      const bytes = await readFile(join(directory, key));
+      const original = join(directory, key);
+      const bytes = thumbnail ? await readFile(thumbnailPath(key)).catch((error) => {
+        // Projetos antigos podem ter apenas o arquivo original.
+        if (error.code === "ENOENT") return readFile(original);
+        throw error;
+      }) : await readFile(original);
       return new Response(bytes, { headers: {
         "Content-Type": "image/webp",
         "Cache-Control": "private, no-store",

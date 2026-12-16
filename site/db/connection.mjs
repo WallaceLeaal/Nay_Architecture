@@ -12,8 +12,13 @@ export function getConnectionOptions() {
     throw new Error("MYSQL_PORT deve ser um número inteiro entre 1 e 65535.");
   }
 
+  const host = process.env.MYSQL_HOST?.trim() || "127.0.0.1";
+  const local = ["localhost", "127.0.0.1", "::1"].includes(host);
+  const ca = process.env.MYSQL_SSL_CA?.replace(/\\n/g, "\n");
   return {
-    host: "127.0.0.1",
+    host,
+    connectTimeout: 5000,
+    ...(!local || ca ? { ssl: { rejectUnauthorized: true, verifyIdentity: true, ...(ca ? { ca } : {}) } } : {}),
     port,
     database: MYSQL_DATABASE,
     user: MYSQL_USER,
@@ -26,6 +31,11 @@ export function getConnectionOptions() {
 let pool;
 
 export function getDatabasePool() {
-  pool ??= mysql.createPool(getConnectionOptions());
+  pool ??= mysql.createPool({
+    ...getConnectionOptions(),
+    connectionLimit: 8,
+    queueLimit: 32,
+    waitForConnections: true,
+  });
   return pool;
 }
