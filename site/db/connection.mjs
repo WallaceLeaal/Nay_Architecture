@@ -34,7 +34,7 @@ export function getDatabasePool() {
   pool ??= mysql.createPool({
     ...getConnectionOptions(),
     connectionLimit: 8,
-    queueLimit: 32,
+    queueLimit: 64,
     waitForConnections: true,
   });
   return pool;

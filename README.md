@@ -22,7 +22,7 @@ flowchart TD
  E -->|Voltar a rascunho| B
 ```
 
-O [fluxo de integração contínua](.github/workflows/verificar.yml) executa lint, tipos, testes unitários, migrações, build e testes em Chromium com MySQL descartável. A última etapa mede respostas HTML em loopback.
+O [fluxo de integração contínua](.github/workflows/verificar.yml) executa lint, tipos, testes unitários, migrações, build e testes em Chromium com MySQL descartável. Após o teste do painel, a integração cria 13 projetos temporários e valida duas páginas, 130 leituras de miniaturas e respostas HTML em loopback.
 
 ## Por onde começar
 
@@ -152,7 +152,7 @@ Os uploads locais são convertidos para WebP e guardados em `site/.private-uploa
 
 ### Acesso pela internet
 
-O armazenamento de arquivos desta etapa serve para desenvolvimento local. Para a Nayara usar o painel de outro dispositivo pela internet, será necessário hospedar o Next.js e o MySQL com conexões protegidas, configurar o domínio HTTPS em `ADMIN_ORIGIN`, guardar os segredos no ambiente da hospedagem e aplicar as migrações com backup. Por padrão o banco é local. Para banco externo, defina MYSQL_HOST com o nome DNS do servidor. O cliente exige TLS com validação de identidade e aceita uma CA em PEM em MYSQL_SSL_CA. O pool permite 8 conexões e fila de 32 por processo. Dimensione o total conforme o limite do provedor e o número de réplicas.
+O armazenamento de arquivos desta etapa serve para desenvolvimento local. Para a Nayara usar o painel de outro dispositivo pela internet, será necessário hospedar o Next.js e o MySQL com conexões protegidas, configurar o domínio HTTPS em `ADMIN_ORIGIN`, guardar os segredos no ambiente da hospedagem e aplicar as migrações com backup. Por padrão o banco é local. Para banco externo, defina MYSQL_HOST com o nome DNS do servidor. O cliente exige TLS com validação de identidade e aceita uma CA em PEM em MYSQL_SSL_CA. O pool permite 8 conexões e fila de 64 por processo. Dimensione o total conforme o limite do provedor e o número de réplicas.
 
 Para as fotos, use armazenamento de objetos privado e persistente com backup. Mantenha a entrega mediada pela aplicação para que retirar um projeto da publicação bloqueie também os pedidos das imagens. Antes de liberar o acesso, teste o fluxo em HTTPS, a restauração de banco e arquivos e a proteção das rotas administrativas no ambiente hospedado.
 
