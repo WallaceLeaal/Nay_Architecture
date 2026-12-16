@@ -1,0 +1,18 @@
+.portfolio-page .project-grid {margin-top:2rem}
+.project {text-decoration:none}
+.project:hover figcaption {text-decoration:underline}
+.contact .button {margin:0 .4rem .7rem 0}
+.zoom {cursor:zoom-in}
+.zoom img {max-height:80vh; object-fit:contain; background:var(--sand)}
+dialog {border:0;padding:1rem;background:var(--paper);color:var(--wine);width:min(96vw,90rem)}
+dialog::backdrop {background:#201919ee}
+dialog img {object-fit:contain;max-height:72svh}
+dialog button {font:inherit;background:none;border:0;color:inherit;min-height:44px;cursor:pointer}
+dialog .close {display:block;margin-left:auto}
+dialog div:not([hidden]) {display:flex;align-items:center;justify-content:space-between}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes rise {from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:none}}
+  .hero-content,.portfolio-detail,dialog[open] {animation:rise .45s ease-out}
+  .project img,.button {transition:transform .25s ease}
+  .project:hover img,.button:hover {transform:translateY(-4px)}
+}

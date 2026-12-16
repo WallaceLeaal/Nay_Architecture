@@ -1,3 +1,31 @@
+# Nayara Leal · Publicação estática gratuita
+
+A versão estática fica em `site/free` e reutiliza o acervo e o CSS de `site/app`. O aplicativo Next.js continua disponível para administração local. Alterações nos textos de apresentação devem ser refletidas em `site/free/home.html`.
+
+## Cloudflare Pages
+
+Conecte apenas este repositório e selecione a branch `feature/hospedagem-gratuita`. Escolha o tipo de projeto sem framework, raiz `site`, comando `npm run build:free`, diretório de saída `out/pages` e Node 24. Não use o adaptador de servidor do Next.js. Defina SITE_URL com a origem HTTPS pública sem barra final para manter links canônicos consistentes após novos deploys. Na ausência dela, o gerador usa CF_PAGES_URL. Se nenhuma existir, a indexação fica desativada.
+
+Em `site/free/config.json`, approved aceita os identificadores dos projetos autorizados de app/projects.ts. WhatsApp usa 55, DDD e celular sem separadores, pela variável WHATSAPP ou pelo campo whatsapp. Ausente, aparece só o Instagram. Nenhuma senha deve ser fornecida ao build da Cloudflare.
+
+## Verificação no PowerShell
+
+```powershell
+cd site
+npm.cmd ci
+npx.cmd playwright install chromium
+npm.cmd run build:free
+npm.cmd run test:free
+```
+
+A prévia de testes em out/preview contém os três exemplos e um telefone de teste. Nunca publique essa pasta. A compilação pública inclui somente os projetos habilitados e as imagens institucionais.
+
+## Painel e uploads
+
+Para gerar uma cópia manual dos projetos publicados pelo painel local, configure o banco conforme abaixo, defina SITE_URL e rode `npm.cmd run export:free`. O comando grava em out/pages as fotos públicas e páginas dos projetos, sem incluir o banco, credenciais ou rascunhos. Use essa opção com um projeto de upload direto separado. A integração Git não acessa o banco local e não sincroniza esses arquivos. Uma nova exportação e publicação é necessária para cada mudança. Versões anteriores e cópias de terceiros podem reter fotos. Use somente fotos liberadas para divulgação pública.
+
+---
+
 # Nayara Leal Arquitetura
 
 **Next.js · TypeScript · MySQL 8 · Desenvolvimento local**

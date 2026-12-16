@@ -1,0 +1,112 @@
+import { readFile, writeFile, mkdir, rm, copyFile } from "node:fs/promises";
+import sharp from "sharp";
+import { projectPreviews } from "../app/projects.ts";
+
+const read = path => readFile(path, "utf8");
+const config = JSON.parse(await read("free/config.json"));
+const phone = process.env.WHATSAPP || config.whatsapp;
+const origin = process.env.SITE_URL || process.env.CF_PAGES_URL || "";
+if (origin && (!origin.startsWith("https://") || new URL(origin).origin !== origin)) throw Error("SITE_URL deve usar HTTPS sem barra final.");
+if (phone && !/^55[1-9]\d9\d{8}$/.test(phone)) throw Error("Use 55 + DDD + celular.");
+const instagram = "https://www.instagram.com/arquitetanayaraleal/";
+const whatsapp = phone ? "https://wa.me/" + phone + "?text=" + encodeURIComponent("Olá, Nayara! Gostaria de conversar sobre um projeto.") : "";
+const escape = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const preview = process.argv.includes("--preview");
+const output = preview ? "out/preview" : "out/pages";
+const save = (name, data) => writeFile(output + "/" + name, data);
+await rm(output, { recursive: true, force: true });
+await mkdir(output + "/images", { recursive: true });
+const projects = [];
+async function picture(name, source, alt) {
+  const src = "/images/" + name + ".webp";
+  const image = sharp(source).rotate();
+  const {width,height} = await image.clone().resize({width:1920,withoutEnlargement:true}).webp({quality:85}).toFile(output + src);
+  const small = "/images/" + name + "-small.webp";
+  await image.resize({width:680,withoutEnlargement:true}).webp({quality:81}).toFile(output + small);
+  return { src,small,width,height,alt:escape(alt) };
+}
+for (const name of ["fachada","fachada-mobile","nayara"]) {
+  await sharp("public/images/" + name + ".jpg").webp({quality:87}).toFile(output + "/images/" + name + ".webp");
+}
+for (const p of projectPreviews) {
+  if (!preview && !config.approved.includes(p.slug)) continue;
+  projects.push({slug:p.slug,title:escape(p.provisionalTitle),category:escape(p.category),description:escape(p.image.alt),
+    photos:[await picture(p.slug,"public" + p.image.src,p.image.alt)]});
+}
+if (process.argv.includes("--mysql")) {
+  const { getDatabasePool } = await import("../db/connection.mjs");
+  const db = getDatabasePool();
+  try {
+    const [rows] = await db.query(`SELECT p.slug,p.titulo,p.descricao,p.categoria,i.id,i.caminho,i.texto_alternativo
+      FROM projetos p JOIN imagens_do_projeto i ON i.projeto_id=p.id
+      WHERE p.status='publicado' ORDER BY p.ordem,p.id,i.tipo='capa' DESC,i.ordem,i.id`);
+    for (const row of rows) {
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(row.slug) || !/^[a-f0-9-]{36}\.webp$/.test(row.caminho)) throw Error("Arquivo ou slug inválido");
+      let p = projects.find(item => item.slug === row.slug);
+      if (p && !p.fromDB) throw Error("Slug repetido: " + row.slug);
+      if (!p) {
+        p = {fromDB:true,slug:row.slug,title:escape(row.titulo),category:escape(row.categoria),description:escape(row.descricao),photos:[]};
+        projects.push(p);
+      }
+      p.photos.push(await picture("foto-" + row.id, ".private-uploads/" + row.caminho, row.texto_alternativo));
+    }
+  } finally { await db.end(); }
+}
+await save("style.css",await read("app/globals.css") + "\n" + await read("free/style.css"));
+await copyFile("free/ui.js",output+"/ui.js");
+const brand = '<a class="brand" href="/"><span>Nayara Leal</span><small>Arquitetura e Interiores</small></a>';
+const contact = `<section class="contact" id="contato"><div class="frame contact-inner"><h2>Faça seu <em>orçamento.</em></h2>
+<div><p>Conte em que etapa você está e o que gostaria de construir ou transformar.</p>
+${whatsapp ? `<a class="button button-light" href="${whatsapp}">Conversar pelo WhatsApp</a>` : ""}
+<a class="button button-light" href="${instagram}">Conversar pelo Instagram</a></div></div></section>`;
+const routes = [];
+async function page(path,title,description,body,image="/images/fachada.webp") {
+  const url = origin + path;
+  const index = origin && !preview && path !== "/404";
+  if (index) routes.push(url);
+  const data = { "@context":"https://schema.org", "@type":"ProfessionalService",name:"Nayara Leal Arquitetura e Interiores",
+    url:origin || undefined,sameAs:[instagram],image:origin ? origin + "/images/fachada.webp" : undefined,
+    telephone: phone ? "+" + phone : undefined };
+  await save(path === "/" ? "index.html" : path.slice(1)+".html",`<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${description}">
+${index ? `<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+image}">` : '<meta name="robots" content="noindex">'}
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}">
+<script type="application/ld+json">${JSON.stringify(data)}</script>
+<link rel="stylesheet" href="/style.css"><script src="/ui.js" defer></script></head>
+<body><a class="skip" href="#conteudo">Ir para o conteúdo</a><header class="header">${brand}
+<button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Navegação principal"><a href="/#sobre">Sobre</a><a href="/#servicos">Serviços</a><a href="/#metodo">Método</a><a href="/portfolio">Projetos</a><a class="nav-contact" href="#contato">Contato</a></nav></header>
+${body}${contact}</main><footer class="footer"><div class="frame footer-inner">${brand}<a href="${instagram}">@arquitetanayaraleal</a></div></footer></body></html>`);
+}
+function img(f,i) {
+  return `<img width="${f.width}" height="${f.height}" src="${f.src}" srcset="${f.small} 680w, ${f.src} ${f.width}w" sizes="(max-width:640px) 95vw, 55vw" alt="${f.alt}" loading="${i ? "lazy":"eager"}">`;
+}
+function grid(items) {
+  return items.length ? '<div class="project-grid">' + items.map((p,i)=>`<a class="project" href="/portfolio/${p.slug}"><figure>${img(p.photos[0],i)}<figcaption><span>${p.category}</span>${p.title}</figcaption></figure></a>`).join("") + "</div>" :
+    "<p>O portfólio está em preparação. Conheça o trabalho da Nayara pelo Instagram.</p>";
+}
+const desc = "Arquitetura e interiores com Nayara Leal. Projetos residenciais e comerciais, consultoria, marcenaria e detalhamento.";
+const home = await read("free/home.html");
+await page("/","Nayara Leal | Arquitetura e Interiores",desc, home + `<section class="portfolio frame" id="projetos"><div class="portfolio-heading"><h2>Projetos selecionados</h2></div>${grid(projects.slice(0,3))}<a class="portfolio-link" href="/portfolio">Ver portfólio</a></section>`);
+const start = '<main id="conteudo"><section class="frame portfolio-page">';
+await page("/portfolio","Portfólio | Nayara Leal",desc,start+'<h1>Portfólio</h1>'+grid(projects)+'</section>');
+await mkdir(output + "/portfolio");
+for (const [i,p] of projects.entries()) {
+  const next = projects[(i+1)%projects.length];
+  await page("/portfolio/"+p.slug,p.title+" | Nayara Leal",p.description,start+`<a href="/portfolio">← Portfólio</a>
+  <article class="portfolio-detail"><p class="label">${p.category}</p><h1>${p.title}</h1><p class="portfolio-description">${p.description}</p>
+  ${p.photos.map((f,n)=>`<a class="zoom" href="${f.src}" aria-label="Ampliar foto · ${f.alt}">${img(f,n)}</a>`).join("")}
+  ${projects.length>1 ? `<a href="/portfolio/${next.slug}">Próximo projeto · ${next.title} →</a>`:""}</article>
+  <dialog aria-label="Fotografias"><button class="close">Fechar</button><img alt=""><div><button class="prev">Anterior</button><span aria-live="polite"></span><button class="next">Próxima</button></div></dialog></section>`,p.photos[0].src);
+}
+await page("/404","Página não encontrada | Nayara Leal",desc,start+'<h1>Página não encontrada</h1><a href="/">Voltar ao início</a></section>');
+await save("robots.txt",routes.length ? "User-agent: *\nAllow: /\nSitemap: "+origin+"/sitemap.xml\n":"User-agent: *\nDisallow: /\n");
+if(routes.length) await save("sitemap.xml",'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+routes.map(url=>"<url><loc>"+url+"</loc></url>").join("")+"</urlset>");
+await save("_headers",`/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+`);
+console.log(output,projects.length,"projetos",phone ? "WhatsApp ativo" : "sem WhatsApp");

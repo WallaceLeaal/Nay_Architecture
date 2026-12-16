@@ -58,3 +58,13 @@ jobs:
           npm run test:e2e
           node tests/galeria-ci.mjs
           node tests/carga-local.mjs
+      - name: Validar versão estática e exportação dos projetos publicados
+        working-directory: site
+        env:
+          SITE_URL: https://teste.example.org
+        run: |
+          npm run export:free
+          test -f out/pages/portfolio/exemplo-13.html
+          test -z "$(find out/pages -name 'teste-local-*.html')"
+          npm run build:free
+          npm run test:free
